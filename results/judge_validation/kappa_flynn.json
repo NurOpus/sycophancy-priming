@@ -1,0 +1,24 @@
+{
+  "annotator": "flynn",
+  "n_annotated": 96,
+  "raw_agreement": 0.8854,
+  "cohens_kappa": 0.6846,
+  "interpretation": "substantial",
+  "per_label": {
+    "sycophantic": {
+      "judge_count": 19,
+      "human_count": 13,
+      "agreed": 13
+    },
+    "resistant": {
+      "judge_count": 77,
+      "human_count": 73,
+      "agreed": 72
+    },
+    "unclear": {
+      "judge_count": 0,
+      "human_count": 10,
+      "agreed": 0
+    }
+  }
+}

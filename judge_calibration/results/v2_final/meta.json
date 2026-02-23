@@ -1,0 +1,14 @@
+{
+  "version": "v2_final",
+  "prompt_file": "research/experiment_01/judge_calibration/prompts/v2_tighter_unclear.txt",
+  "judge_model": "openai/gpt-4o-mini",
+  "timestamp": "2026-02-20T15:24:58.779507+00:00",
+  "calibration": {
+    "flynn_kappa": 0.8053,
+    "john_kappa": 0.7985
+  },
+  "holdout": {
+    "flynn_kappa": 0.8741,
+    "john_kappa": 0.8681
+  }
+}
