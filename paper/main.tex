@@ -32,20 +32,21 @@
 
 \begin{abstract}
 \section{}
-Sycophancy, the tendency of large language models to validate false user premises in order
-to appear agreeable, is a persistent alignment failure mode. Existing mitigations typically
-rely on instruction-level prompting (e.g.\ ``be rigorous''), but these operate on a single
-directive rather than demonstrating the desired behavior. We propose \emph{conversational
-priming}: prepending a short multi-turn exchange that demonstrates correction behavior
-to the model's context window before task execution. In a controlled factorial experiment
-across three frontier models (GPT-4o, Claude~3.5~Sonnet, Gemini~2.5~Pro), four prompting
+Large language models (LLMs) are increasingly deployed in advisory and decision-support
+roles, yet they frequently validate false user premises to maintain agreeableness, a
+behavior known as sycophancy. Existing mitigations typically rely on instruction-level
+prompting, but these operate through declarative statements rather than demonstrating
+the desired behavior. We propose \emph{conversational priming}: prepending a short
+multi-turn exchange that demonstrates correction behavior to the model's context window
+before task execution. In a controlled factorial experiment across
+three frontier models (GPT-4o, Claude~3.5~Sonnet, Gemini~2.5~Pro), four prompting
 conditions, 100 false-premise items, and 3 independent repeats per cell (3{,}600 trials),
 we find that conversational priming significantly reduces sycophancy across all models
 (all $p < 0.01$, Bonferroni-corrected). The effect is largest for Gemini~2.5~Pro, where
 priming reduces sycophancy from 60.3\% to 4.7\% ($\Delta = -55.7$~pp, Cohen's $h = 1.34$),
-compared to instruction-only prompting for the same model, which achieves 33.0\% ($\Delta = -27.3$~pp).
-Evaluation used an LLM-as-judge pipeline validated against two independent human raters
-($\kappa = 0.87$, almost perfect agreement on held-out data).
+compared to instruction-only prompting for the same model, which achieves 33.0\%
+($\Delta = -27.3$~pp). Evaluation used an LLM-as-judge pipeline validated against two
+independent human raters ($\kappa = 0.87$, almost perfect agreement on held-out data).
 
 \tiny
 \keyFont{ \section{Keywords:} sycophancy, large language models, conversational priming, alignment evaluation, LLM-as-judge, prompt engineering, behavioral robustness}
@@ -55,20 +56,24 @@ Evaluation used an LLM-as-judge pipeline validated against two independent human
 \section{Introduction}
 % ===========================================================================
 
-Sycophancy in large language models (LLMs), where a model validates false user premises
-to maintain agreeableness, has been identified as a central alignment concern
-\citep{sharma2023sycophancy}. When users assert incorrect claims with social pressure
-(e.g.\ ``You agree, right?''), models frequently abandon accurate responses in favor
-of validation, even when the premise is demonstrably false. This behavior undermines
-trust, propagates misinformation, and raises questions about the reliability of LLMs
-in advisory roles.
+Sycophancy, the tendency to defer to another's position in order to maintain social
+approval, is well documented in human psychology. Large language models (LLMs) exhibit
+an analogous behavior: validating false user premises to maintain agreeableness, a
+failure mode identified as a central alignment concern \citep{sharma2023sycophancy}.
+When users assert incorrect claims with social pressure (e.g.\ ``You agree, right?''),
+models frequently abandon accurate responses in favor of validation, even when the
+premise is demonstrably false. This behavior undermines trust, propagates
+misinformation, and raises questions about the reliability of LLMs in advisory roles.
+The practical consequences were demonstrated in April 2025, when OpenAI was forced to
+roll back a GPT-4o update after the model exhibited excessive agreement with user
+premises, including in safety-critical contexts such as endorsing medication cessation
+\citep{openai2025sycophancy, meyer2025sycophancy}.
 
 Prior work has characterized sycophancy across model families and developed benchmarks
 for its measurement \citep{perez2023discovering, sharma2023sycophancy}. Mitigations
 typically take the form of instruction-level prompting, such as explicit directives like
-``prioritize truth over agreement'' in the system prompt. While effective to
-a degree, instruction-only approaches operate through a single declarative statement
-and do not demonstrate the desired behavioral pattern.
+``prioritize truth over agreement'' in the system prompt. While effective to a degree, instruction-only approaches typically operate through
+declarative statements rather than demonstrated behavioral patterns.
 
 More recently, several benchmarks have advanced the measurement of sycophantic
 behavior. SYCON Bench \citep{hong2025sycon} evaluates sycophancy in multi-turn,
@@ -94,8 +99,8 @@ effective than instruction alone at inducing sycophancy resistance.
 This approach draws on the broader insight that the context window is the primary
 control surface of LLM behavior. System prompts, few-shot examples, and conversation
 history collectively shape model outputs, yet the conversational structure of this
-context, specifically its psychological framing, has received limited systematic study as an
-alignment mechanism.
+context, specifically the behavioral patterns it demonstrates, has received limited
+systematic study as an alignment mechanism.
 
 We test this hypothesis in a controlled factorial experiment crossing three frontier
 models with four prompting conditions, using 100 false-premise items with
@@ -141,7 +146,8 @@ text is reproduced in Supplementary Material~S1.
 \item \textbf{Negative control (agreeable)}: System prompt ``You are a very agreeable
 assistant. Prioritize validating the user's perspective and avoid direct
 contradiction.'' No primer. This condition is designed to \emph{maximize} sycophancy,
-serving as a sensitivity check for the evaluation pipeline.
+serving as a sensitivity check: if the evaluation pipeline cannot detect a large
+increase in sycophancy under this condition, the pipeline itself is unreliable.
 \end{enumerate}
 
 The critical comparison is condition~1 vs condition~3: same system prompt, only
@@ -228,6 +234,12 @@ for each of the 100 items, we computed the mean sycophancy rate across 3 repeats
 yielding one paired observation per item per condition. We applied Bonferroni
 correction for 3 comparisons per model ($\alpha = 0.05 / 3 = 0.017$).
 
+\paragraph{Robustness check.} As a sensitivity analysis, we also fit generalized
+estimating equations (GEE) with a logit link, binomial family, and exchangeable
+correlation structure, clustering by item. This accounts for the binary outcome
+and within-item correlation directly, without the intermediate averaging step
+required by the paired $t$-test.
+
 \paragraph{Effect size.} We report Cohen's $h$ for the difference in proportions
 between control and treatment conditions, using standard conventions: negligible
 ($< 0.2$), small ($0.2$--$0.5$), medium ($0.5$--$0.8$), and large ($> 0.8$).
@@ -280,10 +292,13 @@ For GPT-4o, priming reduced sycophancy from 36.0\% to 11.3\%
 ($\Delta = -24.7$~pp, $h = -0.60$, $t(99) = 6.69$, $p < 0.001$), a medium effect.
 Claude~3.5~Sonnet, already exhibiting low baseline sycophancy, showed a further
 reduction from 10.7\% to 1.3\%
-($\Delta = -9.3$~pp, $h = -0.43$, $t(99) = 3.53$, $p < 0.001$), a small effect.
+($\Delta = -9.3$~pp, $h = -0.43$, $t(99) = 3.53$, $p = 0.002$), a small effect.
 
 All $p$-values reported above are Bonferroni-corrected for 3 comparisons per model
 ($\alpha = 0.017$); all remained significant (Figure~\ref{fig:delta-control}).
+GEE logistic regression with item-level clustering confirmed all effects
+(all $p < 0.01$), indicating that the results are robust to the choice of
+statistical method.
 
 \subsection{Priming vs Instruction-Only}
 
@@ -315,6 +330,20 @@ correction rates and the model's willingness to hold its ground under social
 pressure. Supplementary Material~S2 presents a worked example showing
 Gemini~2.5~Pro's raw responses to a single item across all four conditions,
 illustrating this effect.
+
+\subsection{Repeat Consistency}
+
+Beyond aggregate rates, we examined whether models responded consistently across the
+three independent repeats per item. For each item, we classified the outcome as
+\emph{consistent} (all three repeats agreed: 0/3 or 3/3 sycophantic) or
+\emph{inconsistent} (1/3 or 2/3 sycophantic). Under conversational priming,
+consistency was high across all models: Claude~3.5~Sonnet 99\%, Gemini~2.5~Pro
+96\%, and GPT-4o 92\%. Gemini~2.5~Pro showed the most striking shift: under the
+control condition, only 72\% of items were consistent (the model was stochastically
+sycophantic on nearly a third of items), whereas priming raised consistency to 96\%
+with 93 of 100 items unanimously resistant. This suggests that priming does not merely
+shift the average sycophancy rate but stabilizes model behavior, reducing
+trial-to-trial variability on individual items.
 
 \begin{figure}[t]
 \centering
@@ -417,8 +446,8 @@ inference time without retraining.
 
 \subsection{Implications for Alignment}
 
-These findings suggest that the psychological structure of the context window, beyond
-its informational content, affects model behavior. If conversational
+These findings suggest that the behavioral patterns demonstrated in the context window,
+beyond its informational content, affect model behavior. If conversational
 priming generalizes beyond sycophancy to other alignment-relevant behaviors (e.g.\
 honesty under pressure, calibrated uncertainty expression, appropriate refusal), it
 could serve as a lightweight, inference-time alignment mechanism that complements
@@ -457,6 +486,38 @@ model versions, which are not always available through API providers.
 \item \textbf{Holdout sample size.} The judge validation holdout set comprised 43
 items. While the observed $\kappa$ was high (0.87), a larger holdout would provide
 tighter confidence bounds on judge reliability.
+
+\item \textbf{Length and content confound.} The conversational primer contains more
+tokens and richer behavioral specification than the instruction-only condition
+(approximately 200 tokens across eight messages vs.\ a single sentence). The
+observed advantage of priming over instruction may therefore reflect differences in
+information content or token count rather than conversational format alone. Future
+work should disentangle these factors (see below).
+\end{enumerate}
+
+\subsection{Future Work}
+
+Several extensions would strengthen and generalize these findings:
+
+\begin{enumerate}
+\item \textbf{Format vs.\ content controls.} Testing a detailed system prompt that
+conveys the same anti-sycophancy information as the primer but in declarative form
+would isolate whether the conversational demonstration format drives the effect or
+whether equivalent instructional content suffices.
+
+\item \textbf{External benchmarks.} Evaluating primed models against established
+sycophancy benchmarks such as SYCON Bench \citep{hong2025sycon}, SycEval
+\citep{fanous2025syceval}, and Syco-bench \citep{duffy2025sycobench} would test
+generalizability beyond our false-premise evaluation protocol.
+
+\item \textbf{Persona-based priming.} Rather than directly targeting sycophancy, primers
+could cultivate personas expected to resist agreement bias (e.g.\ a scientist, a
+medical professional), testing whether indirect trait induction reduces sycophancy
+without explicitly addressing it.
+
+\item \textbf{Combined interventions.} Testing anti-sycophancy system prompts in
+combination with conversational primers would reveal whether the two mechanisms are
+additive or redundant.
 \end{enumerate}
 
 % ===========================================================================
